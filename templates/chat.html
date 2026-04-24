@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-box" style="max-width: 800px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; overflow: hidden; height: 75vh;">
+    
+    <div style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--glass-border); background: rgba(0,0,0,0.2); display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 45px; height: 45px; border-radius: 50%; background: var(--accent-gradient); display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem;">
+            {{ (other_user.name or '?')[:1] | upper }}
+        </div>
+        <div>
+            <h3 style="margin: 0; font-size: 1.2rem;">{{ other_user.name }}</h3>
+            <span style="font-size: 0.85rem; color: var(--success);">Online via SocketIO</span>
+        </div>
+    </div>
+    
+    <div class="chat-container" style="flex-grow: 1; padding: 2rem;">
+        <div class="chat-box" id="chat-box" style="border: none; background: transparent; padding: 0;">
+            {% for msg in messages %}
+                <div class="message {% if msg.sender_id == current_user_id %}mine{% else %}yours{% endif %}">
+                    {{ msg.message }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="padding: 1.5rem 2rem; border-top: 1px solid var(--glass-border); background: rgba(0,0,0,0.1);">
+        <form id="chat-form" class="chat-form" style="flex-direction: row; align-items: center;">
+            <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off" required>
+            <button type="submit" class="btn" style="border-radius: 50%; width: 50px; height: 50px; padding: 0; display: flex; justify-content: center; align-items: center;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const socket = io();
+    const currentUserId = Number("{{ current_user_id }}");
+    const receiverId = Number("{{ other_user_id }}");
+    
+    const chatBox = document.getElementById('chat-box');
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+
+    // Scroll to bottom on load
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const msg = messageInput.value.trim();
+        if(msg) {
+            // Optimistically update UI
+            addMessageToUI(msg, currentUserId);
+            
+            // Send socket event
+            socket.emit('send_message', {
+                receiver_id: receiverId,
+                message: msg
+            });
+            messageInput.value = '';
+        }
+    });
+
+    socket.on('receive_message', function(data) {
+        if(data.sender_id == receiverId) {
+            addMessageToUI(data.message, data.sender_id);
+        }
+    });
+
+    function addMessageToUI(message, sender_id) {
+        const div = document.createElement('div');
+        div.className = 'message ' + (sender_id == currentUserId ? 'mine' : 'yours');
+        div.innerText = message;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+{% endblock %}

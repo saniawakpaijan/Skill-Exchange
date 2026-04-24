@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-box border-none" style="background: transparent; box-shadow: none; padding: 0;">
+    <h2 style="font-size: 2.5rem; text-align: center;">Discover Makers</h2>
+    <p style="text-align: center; margin-bottom: 3rem;">Find people who can help you or who you can help.</p>
+
+    <div class="users-grid">
+        {% for u in users %}
+        <div class="glass-box" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <h3 style="margin-bottom: 0.5rem; color: var(--accent-primary);">{{ u.name }}</h3>
+                <span style="font-size: 1.5rem;">👋</span>
+            </div>
+            
+            <p style="font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem; min-height: 45px;">{{ u.bio or "This user prefers to keep their bio mysterious." }}</p>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <strong style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-primary);">Offers to teach:</strong><br>
+                <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap;">
+                    {% if u.offers %}
+                        {% for offer in u.offers %}
+                            <span class="skill-tag">{{ offer }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">None yet</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 2rem;">
+                <strong style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--danger);">Wants to learn:</strong><br>
+                <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap;">
+                    {% if u.wants %}
+                        {% for want in u.wants %}
+                            <span class="skill-tag want">{{ want }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">None yet</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form action="{{ url_for('request_match', receiver_id=u.id) }}" method="POST" style="margin-top: auto;">
+                <button type="submit" class="btn" style="width: 100%;">Connect</button>
+            </form>
+        </div>
+        {% endfor %}
+        
+        {% if users|length == 0 %}
+            <div class="glass-box" style="grid-column: 1 / -1; text-align: center;">
+                <p>No other users found right now. Be the first to invite your friends!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

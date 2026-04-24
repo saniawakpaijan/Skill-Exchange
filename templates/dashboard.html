@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2>Welcome, {{ session.name }}! ✨</h2>
+
+<div class="dashboard-grid">
+    <!-- Left column: Skills management -->
+    <div>
+        <div class="glass-box">
+            <h3>Manage Skills</h3>
+            <form action="{{ url_for('add_skill') }}" method="POST" style="flex-direction: row; align-items: stretch; margin-bottom: 2rem;">
+                <input type="text" name="skill_name" placeholder="Skill (e.g., Python)" required style="flex-grow: 1;">
+                <select name="skill_type" style="width: auto;">
+                    <option value="offer">I can teach (Offer)</option>
+                    <option value="want">I want to learn (Want)</option>
+                </select>
+                <button type="submit" style="padding: 1rem;">+</button>
+            </form>
+
+            <div style="margin-top: 2rem;">
+                <h4><span style="color: var(--accent-primary);">Skills</span> I Offer:</h4>
+                {% if not offers %}<p>No skills offered yet.</p>{% endif %}
+                <div style="display: flex; flex-wrap: wrap;">
+                {% for o in offers %}
+                    <span class="skill-tag">
+                        {{ o.skill_name }} 
+                        <form action="{{ url_for('remove_skill', us_id=o.us_id) }}" method="POST" style="display:inline; margin:0; padding:0;">
+                            <button type="submit">&times;</button>
+                        </form>
+                    </span>
+                {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h4><span style="color: var(--danger);">Skills</span> I Want:</h4>
+                {% if not wants %}<p>No skills wanted yet.</p>{% endif %}
+                <div style="display: flex; flex-wrap: wrap;">
+                {% for w in wants %}
+                    <span class="skill-tag want">
+                        {{ w.skill_name }}
+                        <form action="{{ url_for('remove_skill', us_id=w.us_id) }}" method="POST" style="display:inline; margin:0; padding:0;">
+                            <button type="submit">&times;</button>
+                        </form>
+                    </span>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: Matches and Requests -->
+    <div>
+        <div class="glass-box">
+            <h3>Basic Match System</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Users who OFFER what you WANT:</p>
+            
+            {% if matches|length > 0 %}
+                <ul style="list-style-type: none; padding: 0;">
+                {% for match in matches %}
+                    <li class="list-item">
+                        <div>
+                            <strong>{{ match.name }}</strong><br>
+                            <small style="color: var(--text-muted);">Offers <span style="color: var(--accent-primary);">{{ match.skill_name }}</span></small>
+                        </div>
+                        <form action="{{ url_for('request_match', receiver_id=match.id) }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.85rem;">Request Match</button>
+                        </form>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p>No basic matches found right now. Keep adding wants!</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-box">
+            <h3>Incoming Match Requests</h3>
+            {% if pending_requests|length > 0 %}
+                {% for req in pending_requests %}
+                    <div class="list-item">
+                        <span><strong style="color: var(--accent-primary);">{{ req.sender_name }}</strong> wants to connect</span>
+                        <form action="{{ url_for('accept_match', match_id=req.id) }}" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-success" style="padding: 0.6rem 1rem; font-size: 0.85rem;">Accept</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No pending match requests.</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-box">
+            <h3>Your Connections</h3>
+            {% if accepted_matches|length > 0 %}
+                {% for acc in accepted_matches %}
+                    <div class="list-item" style="background: rgba(59, 130, 246, 0.05); border-color: rgba(59, 130, 246, 0.2);">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--success);"></div>
+                            <span><strong>{{ acc.matched_user_name }}</strong></span>
+                        </div>
+                        <a href="{{ url_for('chat', match_id=acc.id) }}" class="btn" style="padding: 0.6rem 1rem; font-size: 0.85rem;">Chat</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>You haven't accepted any matches yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

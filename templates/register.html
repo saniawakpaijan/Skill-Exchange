@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-box" style="max-width: 400px; margin: 3rem auto;">
+    <h2>Register</h2>
+    <form method="POST">
+        <label>Name</label>
+        <input type="text" name="name" required>
+        
+        <label>Email</label>
+        <input type="email" name="email" required>
+        
+        <label>Password</label>
+        <input type="password" name="password" required>
+        
+        <button type="submit">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 1rem;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color: var(--accent-primary);">Login here</a>
+    </p>
+</div>
+{% endblock %}

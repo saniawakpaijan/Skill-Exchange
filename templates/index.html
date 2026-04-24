@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Learn. Teach. <br /><span style="background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Exchange.</span></h1>
+    <p>Join a community where knowledge is the currency. Swap your expertise for skills you've always wanted to master, without spending a dime.</p>
+    
+    <div class="hero-btns">
+        <a href="{{ url_for('register') }}" class="btn">Get Started Now</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Sign In</a>
+    </div>
+</div>
+
+<div class="users-grid" style="margin-top: 4rem;">
+    <div class="glass-box" style="text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🎯</div>
+        <h3>Set Your Goals</h3>
+        <p>List exactly what you want to learn and what you're willing to teach in return.</p>
+    </div>
+    <div class="glass-box" style="text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🤝</div>
+        <h3>Get Matched</h3>
+        <p>Our system instantly highlights users who have exactly the complimentary skills you need.</p>
+    </div>
+    <div class="glass-box" style="text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">💬</div>
+        <h3>Connect instantly</h3>
+        <p>Reach out, accept connections, and start collaborating seamlessly through real-time chat.</p>
+    </div>
+</div>
+{% endblock %}
